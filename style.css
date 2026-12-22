@@ -90,6 +90,9 @@ a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .optional .what { font-weight: 400; }
 .tag { display: inline-block; margin-left: .5rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); font-size: .8125rem; }
 .note { color: var(--muted); font-size: .9375rem; }
+.links > li { padding: 0; }
+.links a { display: grid; padding: .75rem 0; text-decoration: none; font-weight: 600; }
+.links .note { font-weight: 400; }
 .todo ul { padding-left: 1.125rem; list-style: disc; }
 .todo li + li { margin-top: .25rem; }
 

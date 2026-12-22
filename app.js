@@ -84,6 +84,11 @@ function step(item) {
     item.mode ? modeIcon(item.mode, "leg-icon") : null);
 }
 
+function link({ text, note, url }) {
+  return el("li", {}, el("a", { href: url, target: "_blank", rel: "noopener" },
+    el("span", {}, `${text} ↗`), note ? el("span", { class: "note" }, note) : null));
+}
+
 function arrow(day, label, sign) {
   if (!day) return el("span");
   const { number, month } = info(day);
@@ -102,7 +107,8 @@ function details(index, notice) {
     el("header", { class: "hero", "data-wd": weekday }, el("h1", {}, day.title), el("p", {}, day.place)),
     notice ? el("p", { class: "notice" }, notice) : "",
     el("section", { class: "block" }, el("h2", {}, "Plan dnia"), el("ol", { class: "plan" }, ...day.plan.map(step))),
-    day.todo ? el("section", { class: "block todo" }, el("h2", {}, "Do ustalenia"), el("ul", {}, ...day.todo.map((text) => el("li", {}, text)))) : "");
+    day.todo ? el("section", { class: "block todo" }, el("h2", {}, "Do ustalenia"), el("ul", {}, ...day.todo.map((text) => el("li", {}, text)))) : "",
+    day.links ? el("section", { class: "block" }, el("h2", {}, "Linki"), el("ul", { class: "plan links" }, ...day.links.map(link))) : "");
 }
 
 // Dzisiejszy dzień, a poza terminem wyjazdu pierwszy albo ostatni.
