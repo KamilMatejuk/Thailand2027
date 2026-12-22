@@ -8,6 +8,8 @@ Planer wyjazdu na telefon: https://kamilmatejuk.github.io/Thailand2027/
 - `lock.js`: ekran hasła i odszyfrowanie w przeglądarce
 - `app.js`, `style.css`: kalendarz, widok dnia i zakładki
 - `map.js`: schemat trasy i rozpiska przejazdów, liczone z `days.js`
+- `attractions.js`: zakładka Atrakcje z filtrami; wpis planu z polem `attraction` prowadzi do karty
+- `foto/`: zdjęcia atrakcji z Wikimedia Commons, autorzy i licencje w `foto/AUTORZY.md`
 
 Zmiana planu: popraw `days.js`, uruchom `node szyfruj.mjs`, zacommituj `plan.json`. Hasło leży poza repo, w `../haslo.txt`.
 

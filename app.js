@@ -75,13 +75,18 @@ function step(item) {
   const note = item.url
     ? el("a", { class: "note", href: item.url, target: "_blank", rel: "noopener" }, `${item.note ?? "Śledź na żywo"} ↗`)
     : item.note ? el("p", { class: "note" }, item.note) : null;
-  return el("li", { class: ["step", item.optional && "optional", item.mode && "leg"].filter(Boolean).join(" ") },
+  const content = [
     el("div", {},
       item.time ? el("p", { class: "time" }, item.time) : null,
       el("p", { class: "what" }, item.mode ? routeName(item) : item.text, item.optional ? el("span", { class: "tag" }, "opcjonalnie") : null),
       note,
       item.ticket ? el("a", { class: "ticket", href: item.ticket, target: "_blank", rel: "noopener" }, "Bilet ↗") : null),
-    item.mode ? modeIcon(item.mode, "leg-icon") : null);
+    item.mode ? modeIcon(item.mode, "leg-icon") : null,
+  ];
+  return el("li", { class: ["step", item.optional && "optional", item.mode && "leg", item.attraction && "linked"].filter(Boolean).join(" ") },
+    ...item.attraction
+      ? [el("a", { class: "to-attraction", href: attractionLink(item.attraction) }, ...content, el("span", { class: "chevron", "aria-hidden": "true" }, "›"))]
+      : content);
 }
 
 function link({ text, note, url }) {
@@ -133,6 +138,9 @@ function route() {
   if (hash === "mapa") {
     tab = "mapa";
     mapView();
+  } else if (hash.startsWith("atrakcje")) {
+    tab = "atrakcje";
+    target = attractionsView(decodeURIComponent(hash.slice("atrakcje/".length)));
   } else if (hash === "dzis") {
     tab = "dzis";
     todayView();
@@ -150,7 +158,7 @@ function route() {
     if (link.dataset.tab === tab) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (target) target.scrollIntoView({ block: "center" });
+  if (target) target.scrollIntoView({ block: tab === "atrakcje" ? "start" : "center" });
   else scrollTo(0, 0);
   app.focus({ preventScroll: true });
 }

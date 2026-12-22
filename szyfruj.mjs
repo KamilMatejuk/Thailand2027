@@ -47,7 +47,11 @@ if (process.argv[2] === "--odszyfruj") {
   if (password.length < 16) console.warn("Uwaga: hasło ma mniej niż 16 znaków. Plik jest publiczny, więc krótkie hasło da się zgadnąć.");
 
   const source = readFileSync(DAYS, "utf8");
-  const { days, hotels } = new Function(`${source}\nreturn { days: DAYS, hotels: HOTELS };`)();
+  const { days, hotels, attractions } = new Function(`${source}\nreturn { days: DAYS, hotels: HOTELS, attractions: ATTRACTIONS };`)();
+
+  const names = new Set(attractions.map(({ name }) => name));
+  const unknown = days.flatMap(({ plan }) => plan).filter(({ attraction }) => attraction && !names.has(attraction));
+  if (unknown.length) fail(`Plan wskazuje nieznane atrakcje: ${unknown.map(({ attraction }) => attraction).join(", ")}`);
 
   // To samo hasło = ta sama sól, żeby telefony nie pytały o hasło po każdej zmianie planu.
   let current = existsSync(PLAN) ? await open(password).catch(() => null) : null;
@@ -56,7 +60,7 @@ if (process.argv[2] === "--odszyfruj") {
     current = { salt: encode(salt), key: await deriveKey(password, salt, ITERATIONS) };
   }
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await subtle.encrypt({ name: "AES-GCM", iv }, current.key, new TextEncoder().encode(JSON.stringify({ days, hotels, source })));
+  const data = await subtle.encrypt({ name: "AES-GCM", iv }, current.key, new TextEncoder().encode(JSON.stringify({ days, hotels, attractions, source })));
   writeFileSync(PLAN, `${JSON.stringify({ iterations: ITERATIONS, salt: current.salt, iv: encode(iv), data: encode(data) })}\n`);
-  console.log(`Zaszyfrowano ${days.length} dni do plan.json`);
+  console.log(`Zaszyfrowano ${days.length} dni i ${attractions.length} atrakcji do plan.json`);
 }

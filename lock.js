@@ -89,4 +89,5 @@ async function loadPlan() {
   const content = (key && await decrypt(key, plan).catch(() => null)) ?? await askPassword(plan);
   window.DAYS = content.days;
   window.HOTELS = content.hotels;
+  window.ATTRACTIONS = content.attractions;
 }
