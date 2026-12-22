@@ -6,10 +6,21 @@ const MODES = {
   plane: "Lot", train: "Pociąg", bus: "Autobus", van: "Van", car: "Auto", taxi: "Taxi", boat: "Łódź", transfer: "Przejazd",
 };
 
+// Kurs średni NBP z 22.12.2026. Kwoty w złotych są orientacyjne, zmiana kursu to tylko ta liczba.
+const PLN_PER_THB = 0.1213;
+
+// „200–220 THB” → „200–220 THB ≈ 24–27 zł”. Dotyczy każdego tekstu na stronie, więc w days.js wystarczy cena w THB.
+function withPln(text) {
+  return text.replace(/(\d+)(?:–(\d+))? THB/g, (price, ...amounts) => {
+    const pln = amounts.slice(0, 2).filter(Boolean).map((amount) => Math.round(amount * PLN_PER_THB));
+    return `${price} ≈\u00a0${[...new Set(pln)].join("–")}\u00a0zł`;
+  });
+}
+
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  node.append(...children.filter((child) => child != null));
+  node.append(...children.filter((child) => child != null).map((child) => typeof child === "string" ? withPln(child) : child));
   return node;
 }
 

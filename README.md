@@ -14,6 +14,7 @@ Planer wyjazdu na telefon: https://kamilmatejuk.github.io/Thailand2027/
 - `foto/`: zdjęcia atrakcji z Wikimedia Commons (640 × 426, `.avif` i zapasowe `.webp`), autorzy i licencje w `foto/AUTORZY.md`; nowe zdjęcie musi mieć nową nazwę, bo telefony pamiętają stare
 
 Zmiana planu: popraw `days.js`, uruchom `node szyfruj.mjs`, zacommituj `plan.json` i `kopia.json`. Hasło leży poza repo, w `../haslo.txt`.
+Ceny w `days.js` wpisuj tylko w THB (`200 THB`, `200–220 THB`). Złotówki dolicza strona według kursu `PLN_PER_THB` w `app.js`.
 
 Podgląd: `npx live-server --host=127.0.0.1`. Adres `127.0.0.1` pokazuje jawny `days.js`, a `localhost` wersję z hasłem.
 
