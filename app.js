@@ -86,12 +86,14 @@ function step(item) {
   const note = item.url
     ? el("a", { class: "note", href: item.url, target: "_blank", rel: "noopener" }, `${item.note ?? "Śledź na żywo"} ↗`)
     : item.note ? el("p", { class: "note" }, item.note) : null;
+  const category = ATTRACTIONS.find(({ name }) => name === item.attraction)?.category;
   const content = [
     el("div", {},
       item.time ? el("p", { class: "time" }, item.time) : null,
       el("p", { class: "what" }, item.mode ? routeName(item) : item.text, item.optional ? el("span", { class: "tag" }, "opcjonalnie") : null),
       note,
-      item.ticket ? el("a", { class: "ticket", href: item.ticket, target: "_blank", rel: "noopener" }, "Bilet ↗") : null),
+      item.ticket ? el("a", { class: "ticket", href: item.ticket, target: "_blank", rel: "noopener" }, "Bilet ↗") : null,
+      category ? el("p", { class: "badges" }, badge(category)) : null),
     item.mode ? modeIcon(item.mode, "leg-icon") : null,
   ];
   return el("li", { class: ["step", item.optional && "optional", item.mode && "leg", item.attraction && "linked"].filter(Boolean).join(" ") },
