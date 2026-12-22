@@ -79,7 +79,8 @@ function step(item) {
     el("div", {},
       item.time ? el("p", { class: "time" }, item.time) : null,
       el("p", { class: "what" }, item.mode ? routeName(item) : item.text, item.optional ? el("span", { class: "tag" }, "opcjonalnie") : null),
-      note),
+      note,
+      item.ticket ? el("a", { class: "ticket", href: item.ticket, target: "_blank", rel: "noopener" }, "Bilet ↗") : null),
     item.mode ? modeIcon(item.mode, "leg-icon") : null);
 }
 
@@ -130,7 +131,8 @@ function route() {
     tab = "dzis";
     todayView();
   } else if (index >= 0) {
-    if (hash === today()) tab = "dzis";
+    // Widok dnia należy do zakładki Dziś, niezależnie skąd się do niego weszło.
+    tab = "dzis";
     details(index);
     lastDay = hash;
   } else {

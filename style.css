@@ -85,7 +85,8 @@ a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .what { font-weight: 600; }
 .leg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; }
 .leg-icon { width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.leg a { display: block; text-decoration: none; }
+.leg a.note { display: block; text-decoration: none; }
+.ticket { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .5rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: .75rem; font-weight: 600; text-decoration: none; }
 .optional .what { font-weight: 400; }
 .tag { display: inline-block; margin-left: .5rem; padding: 0 .5rem; border: 1px solid var(--line); border-radius: 1rem; color: var(--muted); font-size: .8125rem; }
 .note { color: var(--muted); font-size: .9375rem; }
