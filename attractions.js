@@ -38,7 +38,9 @@ function attraction(item) {
   return el("li", { class: "attraction", "data-name": item.name },
     el("figure", {},
       photo
-        ? el("img", { src: `foto/${photo.file}`, alt: item.name, width: photo.width, height: photo.height, loading: "lazy", decoding: "async" })
+        ? el("picture", {},
+            el("source", { srcset: `foto/${photo.file}.avif`, type: "image/avif" }),
+            el("img", { src: `foto/${photo.file}.webp`, alt: item.name, width: 640, height: 426, loading: "lazy", decoding: "async" }))
         : el("p", { class: "no-photo" }, "Brak zdjęcia"),
       photo ? el("figcaption", {}, el("a", { href: photo.page, target: "_blank", rel: "noopener" }, `Fot. ${photo.author}, ${photo.license}${photo.note ? ` (${photo.note})` : ""}`)) : null),
     el("div", { class: "text" },

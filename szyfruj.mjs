@@ -1,14 +1,17 @@
 /*
- * node szyfruj.mjs               days.js → plan.json (uruchom po każdej zmianie planu)
- * node szyfruj.mjs --odszyfruj   plan.json → days.js (gdy days.js zaginie)
+ * node szyfruj.mjs               days.js → plan.json i kopia.json (uruchom po każdej zmianie planu)
+ * node szyfruj.mjs --odszyfruj   kopia.json → days.js (gdy days.js zaginie)
+ *
+ * plan.json: mały, skompresowany, pobierają go telefony. kopia.json: ta sama treść bez kompresji i cały days.js.
  *
  * Hasło leży poza repo, w ../haslo.txt (jedna linia). Liczy się każdy znak: wielkość liter, spacje, myślniki.
  * Zmiana hasła: zmień ../haslo.txt i zaszyfruj ponownie.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 const file = (name) => new URL(name, import.meta.url);
-const PLAN = file("plan.json"), DAYS = file("days.js"), PASSWORD = file("../haslo.txt");
+const PLAN = file("plan.json"), COPY = file("kopia.json"), DAYS = file("days.js"), PASSWORD = file("../haslo.txt");
 const ITERATIONS = 600_000;
 const { subtle } = crypto;
 const encode = (bytes) => Buffer.from(bytes).toString("base64");
@@ -25,7 +28,7 @@ async function deriveKey(password, salt, iterations) {
 }
 
 async function open(password) {
-  const { salt, iv, iterations, data } = JSON.parse(readFileSync(PLAN, "utf8"));
+  const { salt, iv, iterations, data } = JSON.parse(readFileSync(COPY, "utf8"));
   const key = await deriveKey(password, decode(salt), iterations);
   const plain = await subtle.decrypt({ name: "AES-GCM", iv: decode(iv) }, key, decode(data));
   return { key, salt, iterations, plan: JSON.parse(new TextDecoder().decode(plain)) };
@@ -39,7 +42,7 @@ function readPassword() {
 
 if (process.argv[2] === "--odszyfruj") {
   if (existsSync(DAYS)) fail("days.js już istnieje, nie nadpisuję go.");
-  const { plan } = await open(readPassword()).catch(() => fail("Hasło nie pasuje do plan.json."));
+  const { plan } = await open(readPassword()).catch(() => fail("Hasło nie pasuje do kopia.json."));
   writeFileSync(DAYS, plan.source);
   console.log("Odtworzono days.js");
 } else {
@@ -54,13 +57,17 @@ if (process.argv[2] === "--odszyfruj") {
   if (unknown.length) fail(`Plan wskazuje nieznane atrakcje: ${unknown.map(({ attraction }) => attraction).join(", ")}`);
 
   // To samo hasło = ta sama sól, żeby telefony nie pytały o hasło po każdej zmianie planu.
-  let current = existsSync(PLAN) ? await open(password).catch(() => null) : null;
+  let current = existsSync(COPY) ? await open(password).catch(() => null) : null;
   if (current?.iterations !== ITERATIONS) {
     const salt = crypto.getRandomValues(new Uint8Array(16));
     current = { salt: encode(salt), key: await deriveKey(password, salt, ITERATIONS) };
   }
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = await subtle.encrypt({ name: "AES-GCM", iv }, current.key, new TextEncoder().encode(JSON.stringify({ days, hotels, attractions, source })));
-  writeFileSync(PLAN, `${JSON.stringify({ iterations: ITERATIONS, salt: current.salt, iv: encode(iv), data: encode(data) })}\n`);
+  const save = async (target, bytes, extra) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = await subtle.encrypt({ name: "AES-GCM", iv }, current.key, bytes);
+    writeFileSync(target, `${JSON.stringify({ iterations: ITERATIONS, salt: current.salt, iv: encode(iv), ...extra, data: encode(data) })}\n`);
+  };
+  await save(PLAN, gzipSync(JSON.stringify({ days, hotels, attractions }), { level: 9 }), { gzip: true });
+  await save(COPY, new TextEncoder().encode(JSON.stringify({ days, hotels, attractions, source })));
   console.log(`Zaszyfrowano ${days.length} dni i ${attractions.length} atrakcji do plan.json`);
 }

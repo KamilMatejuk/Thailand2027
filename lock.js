@@ -11,9 +11,11 @@ async function deriveKey(password, { salt, iterations }) {
     { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
 }
 
-async function decrypt(key, { iv, data }) {
+async function decrypt(key, { iv, data, gzip }) {
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(iv) }, key, decode(data));
-  return JSON.parse(new TextDecoder().decode(plain));
+  // plan.json jest skompresowany, kopia.json nie.
+  const text = gzip ? new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(plain);
+  return JSON.parse(await text);
 }
 
 // Pamięć klucza. Gdy przeglądarka jej odmawia (np. tryb prywatny), po prostu pytamy o hasło za każdym razem.
@@ -82,8 +84,10 @@ function loadPlain() {
 
 async function loadPlan() {
   if (location.hostname === "127.0.0.1" && await loadPlain().then(() => true, () => false)) return;
-  const response = await fetch("plan.json");
-  if (!response.ok) throw new Error(`plan.json: ${response.status}`);
+  // Starsze telefony (iOS przed 16.4) nie umieją rozpakować plan.json, więc biorą większą kopię.
+  const file = "DecompressionStream" in window ? "plan.json" : "kopia.json";
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
   const plan = await response.json();
   const key = await savedKey(plan.salt);
   const content = (key && await decrypt(key, plan).catch(() => null)) ?? await askPassword(plan);
