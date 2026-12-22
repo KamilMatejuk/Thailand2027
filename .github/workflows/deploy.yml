@@ -28,7 +28,9 @@ jobs:
           v="${GITHUB_SHA::8}"
           sed -Ei "s/(src|href)=\"([a-z]+\.(js|css))\"/\1=\"\2?v=$v\"/" index.html
           sed -Ei "s/\"(plan|kopia)\.json\"/\"\1.json?v=$v\"/g" lock.js
-          test "$(grep -c "?v=$v" index.html)" = 5
+          test "$(grep -c "?v=$v" index.html)" = 6
+          sed -i "s/VERSION = \"dev\"/VERSION = \"$v\"/" sw.js
+          grep -q "VERSION = \"$v\"" sw.js
           grep "plan.json?v=$v" lock.js | grep -q "kopia.json?v=$v"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

@@ -176,6 +176,7 @@ function start() {
     if (event.target.closest("a")?.hash === location.hash) route();
   });
   route();
+  goOffline().catch(() => null); // bez zasięgu albo w trybie prywatnym strona działa dalej, tylko nic nie zapisuje
 }
 
 loadPlan().then(start, () => {
