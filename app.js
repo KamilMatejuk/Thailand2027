@@ -133,11 +133,13 @@ function route() {
   shownOn = today();
   const hash = location.hash.slice(1);
   const index = DAYS.findIndex((day) => day.date === hash);
-  let tab = "kalendarz";
+  let tab = "mapa";
   let target = null;
-  if (hash === "mapa") {
-    tab = "mapa";
-    mapView();
+  if (hash === "kalendarz") {
+    tab = "kalendarz";
+    calendar();
+    // Powrót do ostatnio oglądanego dnia, a w trakcie wyjazdu start od dzisiaj.
+    target = document.getElementById(`d-${lastDay ?? today()}`);
   } else if (hash.startsWith("atrakcje")) {
     tab = "atrakcje";
     target = attractionsView(decodeURIComponent(hash.slice("atrakcje/".length)));
@@ -150,9 +152,7 @@ function route() {
     details(index);
     lastDay = hash;
   } else {
-    calendar();
-    // Powrót do ostatnio oglądanego dnia, a w trakcie wyjazdu start od dzisiaj.
-    target = document.getElementById(`d-${lastDay ?? today()}`);
+    mapView();
   }
   for (const link of document.querySelectorAll(".tabs a")) {
     if (link.dataset.tab === tab) link.setAttribute("aria-current", "page");
