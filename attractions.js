@@ -54,6 +54,32 @@ document.addEventListener("click", ({ target }) => {
 });
 document.addEventListener("keydown", ({ key }) => { if (key === "Escape") toggleVotes(null); });
 
+// Okienko z historią i ciekawostkami, dane z pola more. Zamyka je przycisk, Escape albo dotknięcie tła.
+function openStory({ name, more }) {
+  const list = (title, items) => [el("h3", {}, title), el("ul", {}, ...items.map((text) => el("li", {}, text)))];
+  const close = el("button", { type: "button" }, "Zamknij");
+  const dialog = el("dialog", { class: "story", "aria-label": `${name}: historia i ciekawostki` },
+    el("div", { class: "story-text", tabindex: "0" },
+      el("h2", {}, name),
+      el("h3", {}, "Historia"), el("p", {}, more.history),
+      ...list("Najważniejsze", more.facts),
+      ...list("Nieoczywiste ciekawostki", more.trivia)),
+    close);
+  const leave = () => dialog.close();
+  close.addEventListener("click", leave);
+  dialog.addEventListener("click", ({ target }) => { if (target === dialog) leave(); });
+  addEventListener("hashchange", leave);
+  dialog.addEventListener("close", () => { removeEventListener("hashchange", leave); dialog.remove(); });
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function storyButton(item) {
+  const button = el("button", { class: "story-open", type: "button", "aria-haspopup": "dialog" }, "Historia i ciekawostki");
+  button.addEventListener("click", () => openStory(item));
+  return button;
+}
+
 function attraction(item) {
   const { photo } = item;
   return el("li", { class: "attraction", "data-name": item.name },
@@ -73,7 +99,8 @@ function attraction(item) {
       item.days ? el("p", { class: "planned" }, "W planie: ", ...item.days.flatMap((date, i) => {
         const { number, month } = info({ date });
         return [i ? ", " : "", el("a", { href: `#${date}` }, `${number} ${month}`)];
-      })) : null));
+      })) : null,
+      item.more ? storyButton(item) : null));
 }
 
 function select(label, key, options, update) {

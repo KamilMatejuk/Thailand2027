@@ -201,6 +201,18 @@ button.score[aria-expanded="true"] + .votes { display: block; }
 .step .badges { margin-top: .375rem; }
 .badge { padding: .0625rem .625rem; border-radius: 1rem; font-size: .8125rem; font-weight: 600; }
 .planned { font-weight: 600; }
+.story-open { justify-self: start; min-height: 2.75rem; margin-top: .25rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: .75rem; background: none; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.story-open:focus-visible, .story button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+/* Tekst się przewija, a przycisk zostaje na dole. */
+.story { margin: auto; width: min(36rem, calc(100vw - 1.5rem)); max-height: min(44rem, calc(100vh - 3rem)); max-height: min(44rem, calc(100dvh - 3rem)); padding: 0; border: 0; border-radius: .875rem; background: var(--surface); color: var(--text); overflow: hidden; }
+.story[open] { display: flex; flex-direction: column; }
+.story::backdrop { background: rgb(0 0 0 / .6); }
+.story-text { overflow-y: auto; overscroll-behavior: contain; padding: 1.125rem 1rem 1rem; outline: none; }
+.story h2 { font-size: 1.375rem; }
+.story h3 { margin: 1rem 0 .25rem; font-size: 1rem; }
+.story ul { padding-left: 1.125rem; list-style: disc; }
+.story li + li { margin-top: .375rem; }
+.story button { flex: none; min-height: 3rem; border: 0; background: var(--head); color: var(--on-head); font: inherit; font-weight: 700; cursor: pointer; }
 
 /* Wydatki */
 .total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; padding: .875rem; border-radius: .875rem; background: var(--head); color: var(--on-head); }
