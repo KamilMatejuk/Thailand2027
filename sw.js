@@ -4,7 +4,7 @@ const VERSION = "dev";
 const SHELL = `strona-${VERSION}`;
 const PHOTOS = "foto";
 const PLAN = "DecompressionStream" in self ? "plan.json" : "kopia.json"; // jak w lock.js
-const FILES = ["style.css", "map.js", "attractions.js", "lock.js", "offline.js", "app.js", PLAN];
+const FILES = ["style.css", "map.js", "attractions.js", "expenses.js", "lock.js", "offline.js", "app.js", PLAN];
 
 self.addEventListener("install", (event) => event.waitUntil((async () => {
   // Zaraz po publikacji serwer może jeszcze oddać stary index.html. Wtedy instalacja się nie udaje i telefon spróbuje później.
@@ -39,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   const root = new URL("./", self.location).pathname;
   if (request.method !== "GET" || url.origin !== self.location.origin || !url.pathname.startsWith(root)) return;
   const path = url.pathname.slice(root.length);
-  if (/^foto\/[^/]+\.(avif|webp)$/.test(path)) event.respondWith(photo(request));
+  if (/^(foto\/[^/]+\.(avif|webp)|paragony\/[^/]+\.bin)$/.test(path)) event.respondWith(photo(request));
   else if (path === "" || path === "index.html") event.respondWith(caches.match("./").then((saved) => saved ?? fetch(request)));
   else if (url.search) event.respondWith(caches.match(request).then((saved) => saved ?? fetch(request)));
 });

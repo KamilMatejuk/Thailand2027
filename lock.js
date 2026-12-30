@@ -18,6 +18,9 @@ async function decrypt(key, { iv, data, gzip }) {
   return JSON.parse(await text);
 }
 
+// Paragon to 12 bajtów iv i zaszyfrowane zdjęcie.
+const decryptBytes = (key, bytes) => crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.slice(0, 12) }, key, bytes.slice(12));
+
 // Pamięć klucza. Gdy przeglądarka jej odmawia (np. tryb prywatny), po prostu pytamy o hasło za każdym razem.
 function keyStore(mode, action) {
   return new Promise((resolve, reject) => {
@@ -59,7 +62,7 @@ function askPassword(plan) {
         const key = await deriveKey(input.value, plan);
         const content = await decrypt(key, plan);
         await saveKey(plan.salt, key);
-        resolve(content);
+        resolve({ key, content });
       } catch {
         error.textContent = "To hasło nie pasuje. Sprawdź wielkość liter i znaki, i spróbuj jeszcze raz.";
         button.disabled = false;
@@ -73,9 +76,9 @@ function askPassword(plan) {
 
 // Podgląd na komputerze (127.0.0.1) czyta jawny days.js, więc zmiany widać od razu.
 // Adres localhost pokazuje wersję zaszyfrowaną, taką jak w sieci.
-function loadPlain() {
+function loadPlain(src) {
   return new Promise((resolve, reject) => {
-    const script = el("script", { src: "days.js" });
+    const script = el("script", { src });
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
@@ -83,15 +86,22 @@ function loadPlain() {
 }
 
 async function loadPlan() {
-  if (location.hostname === "127.0.0.1" && await loadPlain().then(() => true, () => false)) return;
+  if (location.hostname === "127.0.0.1" && await loadPlain("days.js").then(() => true, () => false)) {
+    await loadPlain("wydatki.js").catch(() => Object.assign(window, { PEOPLE: [], EXPENSES: [] }));
+    return;
+  }
   // Starsze telefony (iOS przed 16.4) nie umieją rozpakować plan.json, więc biorą większą kopię.
   const file = "DecompressionStream" in window ? "plan.json" : "kopia.json";
   const response = await fetch(file);
   if (!response.ok) throw new Error(`${file}: ${response.status}`);
   const plan = await response.json();
-  const key = await savedKey(plan.salt);
-  const content = (key && await decrypt(key, plan).catch(() => null)) ?? await askPassword(plan);
+  const saved = await savedKey(plan.salt);
+  const opened = saved && await decrypt(saved, plan).catch(() => null);
+  const { key, content } = opened ? { key: saved, content: opened } : await askPassword(plan);
+  window.PLAN_KEY = key; // do paragonów
   window.DAYS = content.days;
   window.HOTELS = content.hotels;
   window.ATTRACTIONS = content.attractions;
+  window.PEOPLE = content.people;
+  window.EXPENSES = content.expenses;
 }

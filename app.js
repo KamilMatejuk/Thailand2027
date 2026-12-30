@@ -156,6 +156,9 @@ function route() {
   } else if (hash.startsWith("atrakcje")) {
     tab = "atrakcje";
     target = attractionsView(decodeURIComponent(hash.slice("atrakcje/".length)));
+  } else if (hash === "wydatki") {
+    tab = "wydatki";
+    expensesView();
   } else if (hash === "dzis") {
     tab = "dzis";
     todayView();

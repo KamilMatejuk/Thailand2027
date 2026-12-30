@@ -13,17 +13,18 @@ async function savePhotos() {
   const { saveData, effectiveType } = navigator.connection ?? {};
   if (saveData || /2g/.test(effectiveType)) return;
   const names = ATTRACTIONS.flatMap(({ photo }) => photo ? [photo.file] : []);
+  const receipts = EXPENSES.flatMap(({ receipts }) => receipts ?? []);
   if (!names.length) return;
   const cache = await caches.open("foto");
   const saved = new Set((await cache.keys()).map(({ url }) => url));
-  // Zdjęcia, których plan już nie używa.
-  for (const url of saved) if (!names.includes(url.replace(/^.*\/|\.\w+$/g, ""))) await cache.delete(url);
+  // Zdjęcia i paragony, których plan już nie używa.
+  for (const url of saved) if (![...names, ...receipts].includes(url.replace(/^.*\/|\.\w+$/g, ""))) await cache.delete(url);
   const probe = new Image();
   probe.src = `foto/${names[0]}.avif`;
   const type = await probe.decode().then(() => "avif", () => "webp");
   // Po jednym, żeby nie spowalniać strony. sw.js sam odkłada każde do pamięci.
-  for (const name of names) {
-    const { href } = new URL(`foto/${name}.${type}`, location);
+  for (const path of [...receipts.map((name) => `paragony/${name}.bin`), ...names.map((name) => `foto/${name}.${type}`)]) {
+    const { href } = new URL(path, location);
     if (!saved.has(href)) await fetch(href);
   }
 }
