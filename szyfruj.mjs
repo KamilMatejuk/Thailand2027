@@ -98,6 +98,12 @@ if (process.argv[2] === "--odszyfruj") {
   const { people, expenses } = new Function(`${expensesSource}\nreturn { people: PEOPLE, expenses: EXPENSES };`)();
   checkExpenses(people, expenses);
 
+  // Podwójny przecinek w liście daje pusty wpis, a na nim strona się wywraca (podgląd jawnego days.js tego nie pokazuje).
+  JSON.stringify({ days, hotels, attractions, people, expenses }, function (key, value) {
+    if (Array.isArray(this) && value == null) fail(`Pusty wpis w liście (podwójny przecinek?), pozycja ${Number(key) + 1}, obok: ${JSON.stringify(this[key - 1] ?? this[Number(key) + 1])}`);
+    return value;
+  });
+
   // To samo hasło = ta sama sól, żeby telefony nie pytały o hasło po każdej zmianie planu.
   let current = existsSync(COPY) ? await open(password).catch(() => null) : null;
   if (current?.iterations !== ITERATIONS) {
