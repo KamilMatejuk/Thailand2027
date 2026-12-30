@@ -33,6 +33,27 @@ function badge(text) {
 
 const attractionLink = (name) => `#atrakcje/${encodeURIComponent(name)}`;
 
+// Ocena grupy. Jeśli są głosy, pokazuje je po najechaniu myszką albo po dotknięciu.
+function score({ score, votes }) {
+  const text = [el("span", { class: "sr" }, "Ocena grupy: "), score == null ? "–" : scoreText(score)];
+  if (!votes) return el("p", { class: "score" }, ...text);
+  return el("div", { class: "score-box" },
+    el("button", { class: "score", type: "button", "aria-expanded": "false" }, ...text),
+    el("dl", { class: "votes" }, ...Object.entries(votes).map(([name, vote]) =>
+      el("div", vote ? {} : { class: "no-vote" }, el("dt", {}, name), el("dd", {}, vote ?? "brak głosu")))));
+}
+
+// Dotknięcie oceny otwiera lub zamyka głosy, a dotknięcie czegokolwiek innego je zamyka.
+function toggleVotes(clicked) {
+  for (const button of document.querySelectorAll("button.score")) {
+    button.setAttribute("aria-expanded", String(button === clicked && button.getAttribute("aria-expanded") === "false"));
+  }
+}
+document.addEventListener("click", ({ target }) => {
+  if (!target.closest(".votes")) toggleVotes(target.closest("button.score"));
+});
+document.addEventListener("keydown", ({ key }) => { if (key === "Escape") toggleVotes(null); });
+
 function attraction(item) {
   const { photo } = item;
   return el("li", { class: "attraction", "data-name": item.name },
@@ -46,7 +67,7 @@ function attraction(item) {
     el("div", { class: "text" },
       el("div", { class: "head" },
         el("h2", {}, item.name),
-        el("p", { class: "score" }, el("span", { class: "sr" }, "Ocena grupy: "), item.score == null ? "–" : scoreText(item.score))),
+        score(item)),
       el("p", { class: "badges" }, badge(item.category), badge(item.region)),
       el("p", {}, item.text),
       item.days ? el("p", { class: "planned" }, "W planie: ", ...item.days.flatMap((date, i) => {
