@@ -95,7 +95,9 @@ if (process.argv[2] === "--odszyfruj") {
 
   if (!existsSync(EXPENSES)) fail("Brak wydatki.js. Odtwórz go z kopii (--odszyfruj), bo inaczej wydatki znikną ze strony.");
   const expensesSource = readFileSync(EXPENSES, "utf8");
-  const { people, expenses } = new Function(`${expensesSource}\nreturn { people: PEOPLE, expenses: EXPENSES };`)();
+  const { people, couples, expenses } = new Function(`${expensesSource}\nreturn { people: PEOPLE, couples: COUPLES, expenses: EXPENSES };`)();
+  const paired = couples.flat();
+  if (paired.some((name) => !people.includes(name)) || new Set(paired).size !== paired.length) fail("COUPLES w wydatki.js: nieznana albo powtórzona osoba");
   checkExpenses(people, expenses);
 
   // Podwójny przecinek w liście daje pusty wpis, a na nim strona się wywraca (podgląd jawnego days.js tego nie pokazuje).
@@ -130,7 +132,7 @@ if (process.argv[2] === "--odszyfruj") {
   const used = new Set(Object.values(receiptFiles).map((name) => `${name}.bin`));
   for (const name of readdirSync(LOCKED)) if (name.endsWith(".bin") && !used.has(name)) rmSync(new URL(name, LOCKED));
   const content = {
-    days, hotels, attractions, people,
+    days, hotels, attractions, people, couples,
     expenses: expenses.map((item) => item.receipts ? { ...item, receipts: item.receipts.map((name) => receiptFiles[name]) } : item),
   };
 

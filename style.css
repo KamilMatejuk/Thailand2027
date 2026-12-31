@@ -220,6 +220,7 @@ button.score[aria-expanded="true"] + .votes { display: block; }
 .total p { font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .people { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: .875rem; font-variant-numeric: tabular-nums; }
 .people th, .people td { padding: .5rem .25rem; text-align: right; }
+.people th[scope="row"] { font-weight: 700; }
 .people th:first-child { padding-left: .875rem; text-align: left; }
 .people th:last-child, .people td:last-child { padding-right: .875rem; }
 .people thead th { color: var(--muted); font-size: .875rem; font-weight: 400; }

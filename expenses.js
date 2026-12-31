@@ -15,9 +15,16 @@ function split(amount, who) {
 const payers = ({ amount, paid }) => split(amount, typeof paid === "string" ? [paid] : paid);
 const shares = (item) => split(item.amount, item.for ?? PEOPLE);
 
+// Para z COUPLES to jeden wiersz i jedno saldo, reszta osób osobno.
+function units() {
+  return PEOPLE.filter((name) => !COUPLES.some((couple) => couple.indexOf(name) > 0))
+    .map((name) => COUPLES.find((couple) => couple[0] === name) ?? [name]);
+}
+
 // paid: ile ktoś wyłożył, cost: ile przypada na niego, balance: ile ma odzyskać (plus) albo oddać (minus).
 function summary() {
-  const people = new Map(PEOPLE.map((name) => [name, { name, paid: 0, cost: 0, balance: 0 }]));
+  const rows = units().map((names) => ({ names, name: names.join(" i "), paid: 0, cost: 0, balance: 0 }));
+  const people = new Map(rows.flatMap((row) => row.names.map((name) => [name, row])));
   let total = 0;
   for (const item of EXPENSES) {
     if (item.to) { // zwrot między osobami, nie wydatek
@@ -29,7 +36,7 @@ function summary() {
     for (const [name, part] of payers(item)) { people.get(name).paid += part; people.get(name).balance += part; }
     for (const [name, part] of shares(item)) { people.get(name).cost += part; people.get(name).balance -= part; }
   }
-  return { total, people: [...people.values()] };
+  return { total, people: rows };
 }
 
 // Kto komu ile: największy dług spłaca największą należność, więc przelewów jest mało. Reszty poniżej 1 THB pomijamy.

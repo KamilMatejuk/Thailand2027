@@ -87,7 +87,7 @@ function loadPlain(src) {
 
 async function loadPlan() {
   if (location.hostname === "127.0.0.1" && await loadPlain("days.js").then(() => true, () => false)) {
-    await loadPlain("wydatki.js").catch(() => Object.assign(window, { PEOPLE: [], EXPENSES: [] }));
+    await loadPlain("wydatki.js").catch(() => Object.assign(window, { PEOPLE: [], COUPLES: [], EXPENSES: [] }));
     return;
   }
   // Starsze telefony (iOS przed 16.4) nie umieją rozpakować plan.json, więc biorą większą kopię.
@@ -103,5 +103,6 @@ async function loadPlan() {
   window.HOTELS = content.hotels;
   window.ATTRACTIONS = content.attractions;
   window.PEOPLE = content.people;
+  window.COUPLES = content.couples;
   window.EXPENSES = content.expenses;
 }
