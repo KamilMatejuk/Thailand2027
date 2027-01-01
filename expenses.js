@@ -98,9 +98,9 @@ function receipt(name, alt) {
 function splitText(item) {
   const parts = shares(item);
   const equal = !item.for || Array.isArray(item.for);
-  if (!equal) return `Podział: ${parts.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`;
+  if (!equal) return `Czyj koszt: ${parts.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`;
   const who = parts.length === PEOPLE.length ? "wszyscy" : parts.map(([name]) => name).join(", ");
-  return parts.length === 1 ? `Dla: ${who}` : `Podział: ${who} po ${baht(parts[0][1])}`;
+  return parts.length === 1 ? `Czyj koszt: ${who}` : `Czyj koszt: ${who} po ${baht(parts[0][1])}`;
 }
 
 function expense(item) {
@@ -109,7 +109,7 @@ function expense(item) {
     el("div", { class: "head" },
       el("h3", {}, item.to ? `Zwrot: ${item.from} → ${item.to}` : item.what),
       el("p", { class: "amount" }, `${baht(satang(item.amount))} THB`)),
-    by ? el("p", { class: "note" }, by.length === 1 ? `Płaci ${by[0][0]}` : `Płacą: ${by.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`) : null,
+    by ? el("p", { class: "note" }, by.length === 1 ? `Kto zapłacił: ${by[0][0]}` : `Kto zapłacił: ${by.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`) : null,
     by ? el("p", { class: "note" }, splitText(item)) : null,
     item.original ? el("p", { class: "note" }, `Na rachunku: ${item.original}`) : null,
     item.note ? el("p", { class: "note" }, item.note) : null,
