@@ -95,22 +95,23 @@ function receipt(name, alt) {
   return button;
 }
 
-function splitText(item) {
-  const parts = shares(item);
-  const equal = !item.for || Array.isArray(item.for);
-  if (!equal) return `Czyj koszt: ${parts.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`;
-  const who = parts.length === PEOPLE.length ? "wszyscy" : parts.map(([name]) => name).join(", ");
-  return parts.length === 1 ? `Czyj koszt: ${who}` : `Czyj koszt: ${who} po ${baht(parts[0][1])}`;
+// „Ania i Kamil 333, Iza 167”: pary z COUPLES razem. Gdy jest tylko jedna pozycja, sama nazwa, bo kwota jest w nagłówku.
+function named(parts) {
+  const rows = units().map((names) => ({
+    name: names.join(" i "),
+    sum: parts.filter(([name]) => names.includes(name)).reduce((sum, [, part]) => sum + part, 0),
+  })).filter(({ sum }) => sum);
+  return rows.length === 1 ? rows[0].name : rows.map(({ name, sum }) => `${name} ${baht(sum)}`).join(", ");
 }
+const unitName = (name) => units().find((names) => names.includes(name)).join(" i ");
 
 function expense(item) {
-  const by = item.to ? null : payers(item);
   return el("li", { class: "expense" },
     el("div", { class: "head" },
-      el("h3", {}, item.to ? `Zwrot: ${item.from} → ${item.to}` : item.what),
+      el("h3", {}, item.to ? `Zwrot: ${unitName(item.from)} → ${unitName(item.to)}` : item.what),
       el("p", { class: "amount" }, `${baht(satang(item.amount))} THB`)),
-    by ? el("p", { class: "note" }, by.length === 1 ? `Kto zapłacił: ${by[0][0]}` : `Kto zapłacił: ${by.map(([name, part]) => `${name} ${baht(part)}`).join(", ")}`) : null,
-    by ? el("p", { class: "note" }, splitText(item)) : null,
+    item.to ? null : el("p", { class: "note" }, `Kto zapłacił: ${named(payers(item))}`),
+    item.to ? null : el("p", { class: "note" }, `Czyj koszt: ${named(shares(item))}`),
     item.original ? el("p", { class: "note" }, `Na rachunku: ${item.original}`) : null,
     item.note ? el("p", { class: "note" }, item.note) : null,
     item.receipts ? el("div", { class: "receipts" }, ...item.receipts.map((name, i) =>
