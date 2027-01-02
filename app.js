@@ -98,7 +98,9 @@ function step(item) {
   ];
   return el("li", { class: ["step", item.optional && "optional", item.mode && "leg", item.attraction && "linked"].filter(Boolean).join(" ") },
     ...item.attraction
-      ? [el("a", { class: "to-attraction", href: attractionLink(item.attraction) }, ...content, el("span", { class: "chevron", "aria-hidden": "true" }, "›"))]
+      ? [el("a", { class: "to-attraction", href: attractionLink(item.attraction) }, ...content,
+          item.done ? el("span", { class: "done" }, el("span", { "aria-hidden": "true" }, "✓"), el("span", { class: "sr" }, "zrobione")) : null,
+          el("span", { class: "chevron", "aria-hidden": "true" }, "›"))]
       : content);
 }
 

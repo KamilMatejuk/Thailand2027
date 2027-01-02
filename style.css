@@ -87,6 +87,7 @@ a:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .plan > .linked { display: block; padding: 0; }
 .to-attraction { display: flex; align-items: center; gap: .75rem; padding: .75rem 0; text-decoration: none; }
 .to-attraction > div { flex: 1; min-width: 0; }
+.done { flex: none; display: grid; place-items: center; position: relative; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #11734b; color: #fff; font-size: .9375rem; font-weight: 700; line-height: 1; }
 .chevron { flex: none; color: var(--muted); font-size: 1.5rem; line-height: 1; }
 .leg-icon { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--muted); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .leg a.note { display: block; text-decoration: none; }
